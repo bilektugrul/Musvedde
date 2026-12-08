@@ -392,4 +392,23 @@
     <string name="web_editor_channel">Web editörü</string>
     <string name="web_editor_notification_title">Web editörü açık</string>
     <string name="web_editor_notification_waiting">Wi-Fi bekleniyor…</string>
+    <string name="nav_open_file">Dosya aç</string>
+    <string name="file_save">Kaydet</string>
+    <string name="file_save_as">Farklı kaydet</string>
+    <string name="file_save_to_notes">Notlara kaydet</string>
+    <string name="file_share">Paylaş</string>
+    <string name="file_monospace">Eşit genişlikli yazı tipi</string>
+    <string name="file_unsaved">Kaydedilmemiş değişiklikler</string>
+    <string name="file_discard_title">Değişiklikler kaydedilsin mi?</string>
+    <string name="file_discard_save">Kaydet</string>
+    <string name="file_discard_dont_save">Kaydetme</string>
+    <string name="file_discard_cancel">Vazgeç</string>
+    <string name="file_saved">Kaydedildi</string>
+    <string name="file_save_failed">Dosya kaydedilemedi</string>
+    <string name="file_no_write_permission">Bu dosyaya yazma izni yok.</string>
+    <string name="file_saved_to_notes">Not olarak kaydedildi</string>
+    <string name="file_open_note">Aç</string>
+    <string name="file_not_text">Bu dosya düz metin olarak açılamıyor</string>
+    <string name="file_too_large">Dosya çok büyük</string>
+    <string name="file_unreadable">Dosya açılamadı</string>
 </resources>

@@ -11,6 +11,7 @@ import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Settings
@@ -38,6 +39,7 @@ fun AppDrawer(
     onEditLabels: () -> Unit,
     webEditorRunning: Boolean,
     onWebEditor: () -> Unit,
+    onOpenFile: () -> Unit,
     onSettings: () -> Unit,
 ) {
     ModalDrawerSheet {
@@ -84,6 +86,7 @@ fun AppDrawer(
                 badge = if (webEditorRunning) stringResource(R.string.web_editor_running) else null,
                 onClick = onWebEditor,
             )
+            DrawerItem(Icons.Outlined.FileOpen, stringResource(R.string.nav_open_file), false, onClick = onOpenFile)
             DrawerItem(Icons.Outlined.Settings, stringResource(R.string.nav_settings), false, onClick = onSettings)
             Spacer(Modifier.height(16.dp))
         }

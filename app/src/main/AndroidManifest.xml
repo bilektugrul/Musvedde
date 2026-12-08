@@ -35,6 +35,30 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".FileEditorActivity"
+            android:exported="true"
+            android:documentLaunchMode="intoExisting"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.EDIT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="text/*" />
+                <data android:mimeType="application/json" />
+                <data android:mimeType="application/javascript" />
+                <data android:mimeType="application/x-javascript" />
+                <data android:mimeType="application/typescript" />
+                <data android:mimeType="application/x-typescript" />
+                <data android:mimeType="application/xml" />
+                <data android:mimeType="application/yaml" />
+                <data android:mimeType="application/x-yaml" />
+                <data android:mimeType="application/toml" />
+                <data android:mimeType="application/x-sh" />
+            </intent-filter>
+        </activity>
+
         <service
             android:name=".web.WebEditorService"
             android:exported="false"

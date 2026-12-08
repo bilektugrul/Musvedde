@@ -393,4 +393,23 @@
     <string name="web_editor_channel">Web editor</string>
     <string name="web_editor_notification_title">Web editor is on</string>
     <string name="web_editor_notification_waiting">Waiting for Wi-Fi…</string>
+    <string name="nav_open_file">Open file</string>
+    <string name="file_save">Save</string>
+    <string name="file_save_as">Save as</string>
+    <string name="file_save_to_notes">Save to notes</string>
+    <string name="file_share">Share</string>
+    <string name="file_monospace">Monospace font</string>
+    <string name="file_unsaved">Unsaved changes</string>
+    <string name="file_discard_title">Save changes?</string>
+    <string name="file_discard_save">Save</string>
+    <string name="file_discard_dont_save">Don’t save</string>
+    <string name="file_discard_cancel">Cancel</string>
+    <string name="file_saved">Saved</string>
+    <string name="file_save_failed">Couldn’t save the file</string>
+    <string name="file_no_write_permission">No permission to write to this file.</string>
+    <string name="file_saved_to_notes">Saved as a note</string>
+    <string name="file_open_note">Open</string>
+    <string name="file_not_text">This file can’t be opened as plain text</string>
+    <string name="file_too_large">File is too large</string>
+    <string name="file_unreadable">Couldn’t open the file</string>
 </resources>

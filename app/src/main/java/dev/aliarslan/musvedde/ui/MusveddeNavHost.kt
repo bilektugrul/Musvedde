@@ -1,5 +1,7 @@
 package dev.aliarslan.musvedde.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.rememberDrawerState
@@ -14,6 +16,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import dev.aliarslan.musvedde.FileEditorActivity
 import androidx.navigation.NavDestination.Companion.hasRoute
 import dev.aliarslan.musvedde.ui.theme.LocalAppearance
 import androidx.navigation.NavHostController
@@ -68,6 +72,11 @@ fun MusveddeNavHost(
         }
     }
 
+    val context = LocalContext.current
+    val openFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) context.startActivity(FileEditorActivity.intent(context, uri))
+    }
+
     fun closeDrawerThen(action: () -> Unit) {
         scope.launch { drawerState.close() }
         action()
@@ -93,6 +102,7 @@ fun MusveddeNavHost(
                 onEditLabels = { closeDrawerThen { showEditLabels = true } },
                 webEditorRunning = webEditorRunning,
                 onWebEditor = { closeDrawerThen { navController.navigate(SettingsCategoryRoute(SettingsCategory.WEB_EDITOR)) } },
+                onOpenFile = { closeDrawerThen { openFile.launch(arrayOf("*/*")) } },
                 onSettings = { closeDrawerThen { navController.navigate(SettingsRoute) } },
             )
         },
