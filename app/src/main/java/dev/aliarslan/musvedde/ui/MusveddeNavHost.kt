@@ -35,6 +35,7 @@ import dev.aliarslan.musvedde.ui.notes.NotesScreen
 import dev.aliarslan.musvedde.ui.settings.SettingsCategory
 import dev.aliarslan.musvedde.ui.settings.SettingsCategoryScreen
 import dev.aliarslan.musvedde.ui.settings.SettingsHomeScreen
+import dev.aliarslan.musvedde.ui.settings.SettingsItem
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -129,12 +130,14 @@ fun MusveddeNavHost(
             page<SettingsRoute> {
                 SettingsHomeScreen(
                     onBack = { navController.popBackStack() },
-                    onOpen = { category -> navController.navigate(category.route()) },
+                    onOpen = { category, item -> navController.navigate(category.route(item)) },
                 )
             }
             page<SettingsCategoryRoute> { entry ->
+                val route = entry.toRoute<SettingsCategoryRoute>()
                 SettingsCategoryScreen(
-                    category = entry.toRoute<SettingsCategoryRoute>().category,
+                    category = route.category,
+                    item = SettingsItem.entries.find { it.name == route.item },
                     onBack = { navController.popBackStack() },
                     onOpen = { category -> navController.navigate(category.route()) },
                 )
@@ -175,8 +178,8 @@ internal fun PageHost(
     )
 }
 
-private fun SettingsCategory.route(): Any = when (this) {
+private fun SettingsCategory.route(item: SettingsItem? = null): Any = when (this) {
     SettingsCategory.STORAGE -> StorageRoute
     SettingsCategory.ERROR_LOG -> ErrorLogRoute
-    else -> SettingsCategoryRoute(this)
+    else -> SettingsCategoryRoute(this, item?.name)
 }

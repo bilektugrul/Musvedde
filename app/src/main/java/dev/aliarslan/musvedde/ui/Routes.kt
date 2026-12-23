@@ -32,7 +32,7 @@ data object StorageRoute
 data object SettingsRoute
 
 @Serializable
-data class SettingsCategoryRoute(val category: SettingsCategory)
+data class SettingsCategoryRoute(val category: SettingsCategory, val item: String? = null)
 
 @Serializable
 data object ErrorLogRoute

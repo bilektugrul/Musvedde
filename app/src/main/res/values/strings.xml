@@ -418,4 +418,6 @@
     <string name="backup_restore_summary">From the folder, Google Drive or a file</string>
     <string name="backup_summary_none">Notes are only on this phone</string>
     <string name="backup_summary_failed">The last backup failed</string>
+    <string name="settings_search">Search settings</string>
+    <string name="settings_search_none">No setting matches</string>
 </resources>

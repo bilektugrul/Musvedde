@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,6 +51,7 @@ fun SettingsCategoryScreen(
     category: SettingsCategory,
     onBack: () -> Unit,
     onOpen: (SettingsCategory) -> Unit,
+    item: SettingsItem? = null,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -103,31 +105,33 @@ fun SettingsCategoryScreen(
         },
     ) { padding ->
         val s = settings ?: return@Scaffold
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
-            when (category) {
-                SettingsCategory.GENERAL -> GeneralSection(s, viewModel::update)
-                SettingsCategory.APPEARANCE -> AppearanceSection(s, viewModel::update, onMonet = { onOpen(SettingsCategory.MONET) })
-                SettingsCategory.MONET -> MonetSection(s, viewModel::update)
-                SettingsCategory.EDITOR -> EditorSection(s, viewModel::update)
-                SettingsCategory.SECURITY -> SecuritySection()
-                SettingsCategory.WEB_EDITOR -> WebEditorSection()
-                SettingsCategory.BACKUP -> BackupSection(
-                    settings = s,
-                    viewModel = viewModel,
-                    backupRunning = backupRunning,
-                    restoring = restoring,
-                    onRestore = { showRestore = true },
-                    onDriveSetup = { showDriveSetup = true },
-                )
-                SettingsCategory.ABOUT -> {
-                    AboutSection()
-                    DeveloperSection()
+        CompositionLocalProvider(LocalHighlightedSetting provides item?.let { stringResource(it.title) }) {
+            Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+                when (category) {
+                    SettingsCategory.GENERAL -> GeneralSection(s, viewModel::update)
+                    SettingsCategory.APPEARANCE -> AppearanceSection(s, viewModel::update, onMonet = { onOpen(SettingsCategory.MONET) })
+                    SettingsCategory.MONET -> MonetSection(s, viewModel::update)
+                    SettingsCategory.EDITOR -> EditorSection(s, viewModel::update)
+                    SettingsCategory.SECURITY -> SecuritySection()
+                    SettingsCategory.WEB_EDITOR -> WebEditorSection()
+                    SettingsCategory.BACKUP -> BackupSection(
+                        settings = s,
+                        viewModel = viewModel,
+                        backupRunning = backupRunning,
+                        restoring = restoring,
+                        onRestore = { showRestore = true },
+                        onDriveSetup = { showDriveSetup = true },
+                    )
+                    SettingsCategory.ABOUT -> {
+                        AboutSection()
+                        DeveloperSection()
+                    }
+                    SettingsCategory.STORAGE, SettingsCategory.ERROR_LOG -> Unit
                 }
-                SettingsCategory.STORAGE, SettingsCategory.ERROR_LOG -> Unit
-            }
-            if (category.reset(s) != null) {
-                HorizontalDivider(Modifier.padding(horizontal = 24.dp, vertical = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                ActionRow(stringResource(R.string.settings_reset_category), icon = Icons.Outlined.RestartAlt) { confirmReset = true }
+                if (category.reset(s) != null) {
+                    HorizontalDivider(Modifier.padding(horizontal = 24.dp, vertical = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                    ActionRow(stringResource(R.string.settings_reset_category), icon = Icons.Outlined.RestartAlt) { confirmReset = true }
+                }
             }
         }
     }

@@ -417,4 +417,6 @@
     <string name="backup_restore_summary">Klasörden, Google Drive\'dan veya bir dosyadan</string>
     <string name="backup_summary_none">Notlar yalnızca bu telefonda</string>
     <string name="backup_summary_failed">Son yedekleme başarısız oldu</string>
+    <string name="settings_search">Ayarlarda ara</string>
+    <string name="settings_search_none">Eşleşen ayar yok</string>
 </resources>

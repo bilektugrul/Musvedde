@@ -26,6 +26,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -60,7 +62,7 @@ fun SectionHeader(text: String) {
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = 6.dp).semantics { heading() },
+        modifier = Modifier.settingAnchor(text).padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = 6.dp).semantics { heading() },
     )
 }
 
@@ -79,6 +81,7 @@ private fun SettingsRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         modifier = modifier
+            .settingAnchor(title.text)
             .fillMaxWidth()
             .heightIn(min = 64.dp)
             .padding(horizontal = 24.dp, vertical = 10.dp)
@@ -146,7 +149,7 @@ fun <T> ChipsRow(
     label: @Composable (T) -> String,
     onSelect: (T) -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 10.dp)) {
+    Column(Modifier.settingAnchor(title).fillMaxWidth().padding(horizontal = 24.dp, vertical = 10.dp)) {
         Text(title, style = MaterialTheme.typography.bodyLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp).selectableGroup()) {
             options.forEach { option ->
@@ -213,7 +216,7 @@ fun SliderRow(
 ) {
     var current by remember(value) { mutableFloatStateOf(value) }
     val steps = ((range.endInclusive - range.start) / step).roundToInt() - 1
-    Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) {
+    Column(Modifier.settingAnchor(title).fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
             if (defaultValue != null) {
@@ -241,6 +244,7 @@ fun SliderRow(
             onValueChange = { current = (it / step).roundToInt() * step },
             valueRange = range,
             steps = steps.coerceAtLeast(0),
+            colors = SliderDefaults.colors(activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent),
             onValueChangeFinished = { onValueChangeFinished(current) },
         )
     }

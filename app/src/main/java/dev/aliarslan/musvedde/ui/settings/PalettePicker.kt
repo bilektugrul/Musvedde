@@ -38,9 +38,10 @@ import dev.aliarslan.musvedde.domain.ThemePalette
 
 @Composable
 fun PalettePicker(selected: ThemePalette, customAccent: Int, onSelect: (ThemePalette) -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
+    val title = stringResource(R.string.settings_palette)
+    Column(Modifier.settingAnchor(title).fillMaxWidth().padding(vertical = 12.dp)) {
         Text(
-            stringResource(R.string.settings_palette),
+            title,
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.padding(horizontal = 24.dp),
         )

@@ -14,7 +14,7 @@ Müsvedde exists because popular note apps get noticeably slower to type in once
 - Pin a note to the notification shade
 - Backups to a folder of your choice (works great with a synced folder) and, optionally, Google Drive; daily, weekly, monthly or on demand
 - System, light, dark and AMOLED black themes, Material You colors
-- Settings in groups: UI text size, editor font, size, line height, alignment, pinch-to-zoom, high contrast, reduced motion
+- Searchable settings: UI text size, editor font, size, line height, alignment, pinch-to-zoom, high contrast, reduced motion
 - In-app error log
 - English and Turkish
 
