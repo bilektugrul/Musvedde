@@ -3,19 +3,26 @@ package dev.aliarslan.musvedde.ui.settings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
@@ -31,9 +38,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.aliarslan.musvedde.R
 import kotlin.math.abs
@@ -43,49 +57,108 @@ import kotlin.math.roundToInt
 fun SectionHeader(text: String) {
     Text(
         text,
-        style = MaterialTheme.typography.titleSmall,
+        style = MaterialTheme.typography.labelLarge,
+        fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 8.dp),
+        modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = 6.dp).semantics { heading() },
     )
 }
 
 @Composable
-fun ActionRow(title: String, summary: String? = null, enabled: Boolean = true, onClick: () -> Unit) {
-    Column(
-        Modifier
+private fun SettingsRow(
+    title: AnnotatedString,
+    modifier: Modifier = Modifier,
+    summary: String? = null,
+    icon: ImageVector? = null,
+    enabled: Boolean = true,
+    failed: Boolean = false,
+    trailing: @Composable RowScope.() -> Unit = {},
+) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 24.dp, vertical = 12.dp),
+            .heightIn(min = 64.dp)
+            .padding(horizontal = 24.dp, vertical = 10.dp)
+            .alpha(if (enabled) 1f else 0.38f),
     ) {
-        Text(
-            title,
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
-        )
-        if (summary != null) {
-            Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (icon != null) Icon(icon, contentDescription = null, tint = scheme.primary)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (summary != null) {
+                Text(summary, style = MaterialTheme.typography.bodyMedium, color = if (failed) scheme.error else scheme.onSurfaceVariant)
+            }
+        }
+        trailing()
+    }
+}
+
+@Composable
+fun ActionRow(
+    title: String,
+    summary: String? = null,
+    enabled: Boolean = true,
+    icon: ImageVector? = null,
+    value: String? = null,
+    failed: Boolean = false,
+    onClick: () -> Unit,
+) = ActionRow(AnnotatedString(title), summary, enabled, icon, value, failed, onClick)
+
+@Composable
+fun ActionRow(
+    title: AnnotatedString,
+    summary: String? = null,
+    enabled: Boolean = true,
+    icon: ImageVector? = null,
+    value: String? = null,
+    failed: Boolean = false,
+    onClick: () -> Unit,
+) {
+    SettingsRow(title, Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick), summary, icon, enabled, failed) {
+        if (value != null) {
+            Text(
+                value,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.primary,
+                textAlign = TextAlign.End,
+                modifier = Modifier.widthIn(max = 160.dp),
+            )
         }
     }
 }
 
 @Composable
 fun SwitchRow(title: String, checked: Boolean, summary: String? = null, onCheckedChange: (Boolean) -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
-            .padding(horizontal = 24.dp, vertical = 12.dp),
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            if (summary != null) {
-                Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    SettingsRow(
+        AnnotatedString(title),
+        Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+        summary,
+    ) { Switch(checked = checked, onCheckedChange = null) }
+}
+
+@Composable
+fun <T> ChipsRow(
+    title: String,
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    onSelect: (T) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 10.dp)) {
+        Text(title, style = MaterialTheme.typography.bodyLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp).selectableGroup()) {
+            options.forEach { option ->
+                FilterChip(
+                    selected = option == selected,
+                    onClick = { onSelect(option) },
+                    label = { Text(label(option)) },
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.heightIn(min = 40.dp).semantics { role = Role.RadioButton },
+                )
             }
         }
-        Switch(checked = checked, onCheckedChange = null, modifier = Modifier.padding(start = 16.dp))
     }
 }
 
@@ -98,7 +171,7 @@ fun <T> ChoiceRow(
     onSelect: (T) -> Unit,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
-    ActionRow(title, label(selected)) { open = true }
+    ActionRow(title, value = label(selected)) { open = true }
     if (open) {
         AlertDialog(
             onDismissRequest = { open = false },
@@ -143,7 +216,22 @@ fun SliderRow(
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-            Text(format(current), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (defaultValue != null) {
+                IconButton(
+                    onClick = {
+                        current = defaultValue
+                        onValueChangeFinished(defaultValue)
+                    },
+                    enabled = abs(current - defaultValue) > step / 2,
+                ) {
+                    Icon(
+                        Icons.Outlined.RestartAlt,
+                        contentDescription = stringResource(R.string.settings_reset_value),
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+            Text(format(current), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
         }
         if (summary != null) {
             Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -155,37 +243,5 @@ fun SliderRow(
             steps = steps.coerceAtLeast(0),
             onValueChangeFinished = { onValueChangeFinished(current) },
         )
-        if (defaultValue != null) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(
-                    onClick = {
-                        current = defaultValue
-                        onValueChangeFinished(defaultValue)
-                    },
-                    enabled = abs(current - defaultValue) > step / 2,
-                ) {
-                    Icon(Icons.Outlined.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text(stringResource(R.string.settings_reset_value), modifier = Modifier.padding(start = 6.dp))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun CategoryRow(icon: ImageVector, title: String, summary: String, onClick: () -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 72.dp)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 24.dp, vertical = 12.dp),
-    ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Column(Modifier.padding(start = 24.dp)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
     }
 }

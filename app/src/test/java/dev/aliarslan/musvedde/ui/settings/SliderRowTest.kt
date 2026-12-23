@@ -3,6 +3,7 @@ package dev.aliarslan.musvedde.ui.settings
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.performClick
@@ -33,7 +34,7 @@ class SliderRowTest {
         }
     }
 
-    private fun resetButton() = compose.onNode(hasText("Default") and hasClickAction())
+    private fun resetButton() = compose.onNode(hasContentDescription("Default") and hasClickAction())
 
     @Test
     fun resetButtonRestoresTheDefault() {

@@ -129,15 +129,14 @@ fun MusveddeNavHost(
             page<SettingsRoute> {
                 SettingsHomeScreen(
                     onBack = { navController.popBackStack() },
-                    onCategory = { category -> navController.navigate(SettingsCategoryRoute(category)) },
-                    onStorage = { navController.navigate(StorageRoute) },
+                    onOpen = { category -> navController.navigate(category.route()) },
                 )
             }
             page<SettingsCategoryRoute> { entry ->
                 SettingsCategoryScreen(
                     category = entry.toRoute<SettingsCategoryRoute>().category,
                     onBack = { navController.popBackStack() },
-                    onErrorLog = { navController.navigate(ErrorLogRoute) },
+                    onOpen = { category -> navController.navigate(category.route()) },
                 )
             }
             page<StorageRoute> {
@@ -174,4 +173,10 @@ internal fun PageHost(
         predictivePopExitTransition = { appearance.pageLeaving(it) },
         builder = graph,
     )
+}
+
+private fun SettingsCategory.route(): Any = when (this) {
+    SettingsCategory.STORAGE -> StorageRoute
+    SettingsCategory.ERROR_LOG -> ErrorLogRoute
+    else -> SettingsCategoryRoute(this)
 }

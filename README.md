@@ -14,7 +14,7 @@ Müsvedde exists because popular note apps get noticeably slower to type in once
 - Pin a note to the notification shade
 - Backups to a folder of your choice (works great with a synced folder) and, optionally, Google Drive; daily, weekly, monthly or on demand
 - System, light, dark and AMOLED black themes, Material You colors
-- Accessibility settings: UI text size, editor font, size, line height, alignment, pinch-to-zoom, high contrast, reduced motion
+- Settings in groups: UI text size, editor font, size, line height, alignment, pinch-to-zoom, high contrast, reduced motion
 - In-app error log
 - English and Turkish
 
@@ -35,7 +35,7 @@ If your user folder path contains spaces and Robolectric fails to load its nativ
 Performance is the reason this app exists, so it is measured, not assumed:
 
 - The `baselineprofile` module holds a Baseline Profile generator and Macrobenchmarks for cold start, scrolling a 10,000-note list and typing into a note while 10,000 notes exist.
-- Debug builds have *Settings → Developer* actions to generate 1,000 or 10,000 sample notes for trying it by hand.
+- Debug builds have *Settings → About → Developer* actions to generate 1,000 or 10,000 sample notes for trying it by hand.
 
 With a device or emulator (API 29+) connected:
 
