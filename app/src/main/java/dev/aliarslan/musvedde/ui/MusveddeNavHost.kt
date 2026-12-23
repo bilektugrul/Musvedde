@@ -9,20 +9,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import dev.aliarslan.musvedde.FileEditorActivity
 import androidx.navigation.NavDestination.Companion.hasRoute
 import dev.aliarslan.musvedde.ui.theme.LocalAppearance
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
@@ -42,6 +41,8 @@ import androidx.compose.runtime.setValue
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+
+private const val FADE_MILLIS = 150
 
 @Composable
 fun MusveddeNavHost(
@@ -107,58 +108,70 @@ fun MusveddeNavHost(
             )
         },
     ) {
-        val appearance = LocalAppearance.current
-        val duration = appearance.motionMillis(320)
-        NavHost(
+        PageHost(
             navController,
             startDestination = NotesRoute(),
             modifier = Modifier.swipeToGoBack(enabled = canGoBack && !drawerState.isOpen),
-            enterTransition = { slideInHorizontally(tween(duration)) { it } },
-            exitTransition = { slideOutHorizontally(tween(duration)) { -it / 4 } + fadeOut(tween(duration), targetAlpha = 0.6f) },
-            popEnterTransition = { slideInHorizontally(tween(duration)) { -it / 4 } + fadeIn(tween(duration), initialAlpha = 0.6f) },
-            popExitTransition = { slideOutHorizontally(tween(duration)) { it } },
-            predictivePopEnterTransition = {
-                slideInHorizontally(tween(duration, easing = LinearEasing)) { -it / 4 } +
-                    fadeIn(tween(duration, easing = LinearEasing), initialAlpha = 0.6f)
-            },
-            predictivePopExitTransition = { slideOutHorizontally(tween(duration, easing = LinearEasing)) { it } },
         ) {
-            composable<NotesRoute> {
+            page<NotesRoute> {
                 NotesScreen(
                     onMenu = { scope.launch { drawerState.open() } },
                     onOpenNote = { id -> navController.navigate(EditorRoute(id)) },
                     onNewNote = { secret -> navController.navigate(EditorRoute(secret = secret)) },
                 )
             }
-            composable<EditorRoute> {
+            page<EditorRoute> {
                 EditorScreen(
                     onBack = { navController.popBackStack() },
                     onOpenHistory = { id -> navController.navigate(HistoryRoute(id)) },
                 )
             }
-            composable<SettingsRoute> {
+            page<SettingsRoute> {
                 SettingsHomeScreen(
                     onBack = { navController.popBackStack() },
                     onCategory = { category -> navController.navigate(SettingsCategoryRoute(category)) },
                     onStorage = { navController.navigate(StorageRoute) },
                 )
             }
-            composable<SettingsCategoryRoute> { entry ->
+            page<SettingsCategoryRoute> { entry ->
                 SettingsCategoryScreen(
                     category = entry.toRoute<SettingsCategoryRoute>().category,
                     onBack = { navController.popBackStack() },
                     onErrorLog = { navController.navigate(ErrorLogRoute) },
                 )
             }
-            composable<StorageRoute> {
+            page<StorageRoute> {
                 StorageScreen(
                     onBack = { navController.popBackStack() },
                     onOpenHistory = { id -> navController.navigate(HistoryRoute(id)) },
                 )
             }
-            composable<HistoryRoute> { HistoryScreen(onBack = { navController.popBackStack() }) }
-            composable<ErrorLogRoute> { ErrorLogScreen(onBack = { navController.popBackStack() }) }
+            page<HistoryRoute> { HistoryScreen(onBack = { navController.popBackStack() }) }
+            page<ErrorLogRoute> { ErrorLogScreen(onBack = { navController.popBackStack() }) }
         }
     }
     if (showEditLabels) EditLabelsDialog(onDismiss = { showEditLabels = false })
+}
+
+@Composable
+internal fun PageHost(
+    navController: NavHostController,
+    startDestination: Any,
+    modifier: Modifier = Modifier,
+    graph: NavGraphBuilder.() -> Unit,
+) {
+    val appearance = LocalAppearance.current
+    val fade = appearance.motionMillis(FADE_MILLIS)
+    NavHost(
+        navController,
+        startDestination = startDestination,
+        modifier = modifier,
+        enterTransition = { fadeIn(tween(fade)) },
+        exitTransition = { ExitTransition.KeepUntilTransitionsFinished },
+        popEnterTransition = { EnterTransition.None },
+        popExitTransition = { fadeOut(tween(fade)) },
+        predictivePopEnterTransition = { EnterTransition.None },
+        predictivePopExitTransition = { appearance.pageLeaving(it) },
+        builder = graph,
+    )
 }
