@@ -1,6 +1,9 @@
 package dev.aliarslan.musvedde.ui.notes
 
-import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +40,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -59,6 +63,7 @@ import dev.aliarslan.musvedde.ui.editor.LabelPickerSheet
 import dev.aliarslan.musvedde.ui.lock.LockGate
 import dev.aliarslan.musvedde.ui.lock.rememberRequirePin
 import androidx.compose.animation.core.tween
+import dev.aliarslan.musvedde.ui.rememberBackTransition
 import dev.aliarslan.musvedde.ui.theme.Appearance
 import dev.aliarslan.musvedde.ui.theme.LocalAppearance
 import kotlinx.collections.immutable.ImmutableList
@@ -105,7 +110,10 @@ fun NotesScreen(
         }
     }
 
-    BackHandler(enabled = state.selection.isNotEmpty()) { viewModel.clearSelection() }
+    val selecting = rememberBackTransition(state.selection.isNotEmpty(), onBack = viewModel::clearSelection)
+    var selectionCount by remember { mutableIntStateOf(state.selection.size) }
+    if (state.selection.isNotEmpty()) selectionCount = state.selection.size
+    val barFade = LocalAppearance.current.motionMillis(150)
 
     val sectionTitle = when (state.section) {
         NotesSection.ACTIVE -> null
@@ -118,30 +126,32 @@ fun NotesScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
-            if (state.selection.isNotEmpty()) {
-                SelectionTopBar(
-                    count = state.selection.size,
-                    section = state.section,
-                    onClose = viewModel::clearSelection,
-                    onPin = viewModel::pinSelected,
-                    onColor = { showColors = true },
-                    onLabel = { showLabels = true },
-                    onArchive = viewModel::archiveSelected,
-                    selectionLocked = state.selectionLocked,
-                    onToggleLocked = { requirePin { viewModel.toggleLockedSelected() } },
-                    onTrash = viewModel::trashSelected,
-                    onRestore = viewModel::restoreSelected,
-                    onDeleteForever = { confirmDeleteForever = true },
-                )
-            } else {
-                SearchTopBar(
-                    query = state.query,
-                    onQueryChange = viewModel::setQuery,
-                    layout = state.layout,
-                    onToggleLayout = { viewModel.toggleLayout() },
-                    onMenu = onMenu,
-                    title = sectionTitle?.let { stringResource(R.string.search_in, it) },
-                )
+            selecting.AnimatedContent(transitionSpec = { fadeIn(tween(barFade)) togetherWith fadeOut(tween(barFade)) }) { active ->
+                if (active) {
+                    SelectionTopBar(
+                        count = selectionCount,
+                        section = state.section,
+                        onClose = viewModel::clearSelection,
+                        onPin = viewModel::pinSelected,
+                        onColor = { showColors = true },
+                        onLabel = { showLabels = true },
+                        onArchive = viewModel::archiveSelected,
+                        selectionLocked = state.selectionLocked,
+                        onToggleLocked = { requirePin { viewModel.toggleLockedSelected() } },
+                        onTrash = viewModel::trashSelected,
+                        onRestore = viewModel::restoreSelected,
+                        onDeleteForever = { confirmDeleteForever = true },
+                    )
+                } else {
+                    SearchTopBar(
+                        query = state.query,
+                        onQueryChange = viewModel::setQuery,
+                        layout = state.layout,
+                        onToggleLayout = { viewModel.toggleLayout() },
+                        onMenu = onMenu,
+                        title = sectionTitle?.let { stringResource(R.string.search_in, it) },
+                    )
+                }
             }
         },
         floatingActionButton = {

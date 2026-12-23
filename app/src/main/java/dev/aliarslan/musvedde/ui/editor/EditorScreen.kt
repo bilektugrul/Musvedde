@@ -12,7 +12,6 @@ import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import android.provider.Settings
-import androidx.activity.compose.BackHandler
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -112,6 +111,7 @@ import dev.aliarslan.musvedde.R
 import dev.aliarslan.musvedde.domain.EditorAlign
 import dev.aliarslan.musvedde.domain.NoteState
 import dev.aliarslan.musvedde.domain.Settings as AppSettings
+import dev.aliarslan.musvedde.ui.rememberBackTransition
 import dev.aliarslan.musvedde.ui.theme.LocalAppearance
 import dev.aliarslan.musvedde.ui.theme.fontFamily
 import dev.aliarslan.musvedde.ui.lock.LockGate
@@ -160,7 +160,7 @@ fun EditorScreen(
     var showLabels by rememberSaveable { mutableStateOf(false) }
 
     FocusModeEffect(focusMode)
-    BackHandler(enabled = focusMode) { focusMode = false }
+    val focus = rememberBackTransition(focusMode, onBack = { focusMode = false })
 
     val appearance = LocalAppearance.current
     val barEnter = fadeIn(tween(appearance.motionMillis(220))) + expandVertically(tween(appearance.motionMillis(260)))
@@ -173,7 +173,7 @@ fun EditorScreen(
             containerColor = background,
             snackbarHost = { SnackbarHost(snackbar) },
             topBar = {
-                AnimatedVisibility(visible = !focusMode, enter = barEnter, exit = barExit) {
+                focus.AnimatedVisibility({ !it }, enter = barEnter, exit = barExit) {
                     EditorTopBar(
                         state = state,
                         background = background,
@@ -193,7 +193,7 @@ fun EditorScreen(
                 }
             },
             bottomBar = {
-                AnimatedVisibility(visible = !focusMode, enter = barEnter, exit = barExit) {
+                focus.AnimatedVisibility({ !it }, enter = barEnter, exit = barExit) {
                     EditorBottomBar(
                         background = background,
                         title = viewModel.title,

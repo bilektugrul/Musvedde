@@ -2,18 +2,21 @@ package dev.aliarslan.musvedde.ui.history
 
 import android.text.format.DateUtils
 import android.text.format.Formatter
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Delete
@@ -48,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.aliarslan.musvedde.R
+import dev.aliarslan.musvedde.ui.BackPeek
 import dev.aliarslan.musvedde.ui.lock.LockGate
 import dev.aliarslan.musvedde.ui.notes.ConfirmDialog
 import dev.aliarslan.musvedde.ui.theme.LocalAppearance
@@ -58,7 +62,6 @@ fun HistoryScreen(onBack: () -> Unit, viewModel: HistoryViewModel = hiltViewMode
     locked?.let { LockGate(locked = it) { HistoryContent(onBack, viewModel) } }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HistoryContent(onBack: () -> Unit, viewModel: HistoryViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -69,42 +72,40 @@ private fun HistoryContent(onBack: () -> Unit, viewModel: HistoryViewModel) {
     LaunchedEffect(viewModel) {
         viewModel.events.collect { if (it == HistoryEvent.Restored) onBack() }
     }
-    BackHandler(enabled = selected != null) { viewModel.select(null) }
-
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(if (selected == null) stringResource(R.string.history_title) else formatTime(selected.version.createdAt))
-                },
-                navigationIcon = {
-                    IconButton(onClick = { if (selected != null) viewModel.select(null) else onBack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+    val listState = rememberLazyListState()
+    val list = @Composable {
+        HistoryPage(
+            title = stringResource(R.string.history_title),
+            onBack = onBack,
+            actions = {
+                if (state.items.isNotEmpty()) {
+                    IconButton(onClick = { confirmClear = true }) {
+                        Icon(Icons.Outlined.DeleteSweep, contentDescription = stringResource(R.string.history_clear))
                     }
-                },
-                actions = {
-                    if (selected == null && state.items.isNotEmpty()) {
-                        IconButton(onClick = { confirmClear = true }) {
-                            Icon(Icons.Outlined.DeleteSweep, contentDescription = stringResource(R.string.history_clear))
-                        }
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
-            when {
-                selected != null -> VersionDetail(
-                    item = selected,
-                    onRestore = { viewModel.restore(selected.version.id) },
-                    onDelete = { confirmDelete = selected.version.id },
-                )
-                state.loaded && state.items.isEmpty() -> Text(
+                }
+            },
+        ) {
+            if (state.loaded && state.items.isEmpty()) {
+                Text(
                     stringResource(R.string.history_empty),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.align(Alignment.Center).padding(32.dp),
                 )
-                else -> VersionList(state, onOpen = { viewModel.select(it) }, onDelete = { confirmDelete = it })
+            } else {
+                VersionList(state, listState, onOpen = { viewModel.select(it) }, onDelete = { confirmDelete = it })
+            }
+        }
+    }
+    if (selected == null) {
+        list()
+    } else {
+        BackPeek(onBack = { viewModel.select(null) }, behind = list) {
+            HistoryPage(title = formatTime(selected.version.createdAt), onBack = { viewModel.select(null) }) {
+                VersionDetail(
+                    item = selected,
+                    onRestore = { viewModel.restore(selected.version.id) },
+                    onDelete = { confirmDelete = selected.version.id },
+                )
             }
         }
     }
@@ -127,10 +128,35 @@ private fun HistoryContent(onBack: () -> Unit, viewModel: HistoryViewModel) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun VersionList(state: HistoryUiState, onOpen: (Long) -> Unit, onDelete: (Long) -> Unit) {
+private fun HistoryPage(
+    title: String,
+    onBack: () -> Unit,
+    actions: @Composable RowScope.() -> Unit = {},
+    content: @Composable BoxScope.() -> Unit,
+) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(title) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                    }
+                },
+                actions = actions,
+            )
+        },
+    ) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding), content = content)
+    }
+}
+
+@Composable
+private fun VersionList(state: HistoryUiState, listState: LazyListState, onOpen: (Long) -> Unit, onDelete: (Long) -> Unit) {
     val context = LocalContext.current
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), state = listState) {
         items(state.items, key = { it.version.id }) { item ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
